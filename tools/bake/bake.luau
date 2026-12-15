@@ -29,7 +29,7 @@ local png = require("../image/png")
 local PAGE = 1024
 
 if not gpu or not gpu.ready() then
-	print("This needs the luaugpu runtime with ray tracing.")
+	print("This needs Vroom with ray tracing.")
 	process.exit(1)
 end
 

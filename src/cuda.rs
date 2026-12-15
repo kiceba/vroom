@@ -46,30 +46,31 @@ macro_rules! cu {
     }};
 }
 
-/// nvrtc64_*.dll, from LUAUGPU_NVRTC, or a .cuda-venv folder beside or above the executable or
-/// the working directory.
+/// nvrtc64_*.dll, from VROOM_NVRTC, where `vroom setup` put it, or a .cuda-venv folder beside or
+/// above the executable or the working directory.
 fn find_nvrtc() -> Result<PathBuf> {
-    if let Ok(path) = std::env::var("LUAUGPU_NVRTC") {
+    if let Ok(path) = crate::setting("_NVRTC") {
         return Ok(path.into());
     }
-    let mut starts = vec![];
+    let mut starts = vec![crate::home().join("cuda")];
     if let Ok(exe) = std::env::current_exe() {
         starts.push(exe);
     }
     starts.push(std::env::current_dir()?);
     for start in starts {
         for dir in start.ancestors() {
-            let bin = dir.join(".cuda-venv/Lib/site-packages/nvidia/cu13/bin/x86_64");
-            let Ok(entries) = std::fs::read_dir(&bin) else { continue };
-            for entry in entries.flatten() {
-                let name = entry.file_name().to_string_lossy().to_lowercase();
-                if name.starts_with("nvrtc64") && name.ends_with(".dll") {
-                    return Ok(entry.path());
+            for bin in [dir.join(".cuda-venv/Lib/site-packages/nvidia/cu13/bin/x86_64"), dir.join("nvidia/cu13/bin/x86_64")] {
+                let Ok(entries) = std::fs::read_dir(&bin) else { continue };
+                for entry in entries.flatten() {
+                    let name = entry.file_name().to_string_lossy().to_lowercase();
+                    if name.starts_with("nvrtc64") && name.ends_with(".dll") {
+                        return Ok(entry.path());
+                    }
                 }
             }
         }
     }
-    Err(anyhow!("NVRTC not found: set LUAUGPU_NVRTC to nvrtc64_*.dll"))
+    Err(anyhow!("NVRTC not found: run `vroom setup`, or set VROOM_NVRTC to nvrtc64_*.dll"))
 }
 
 /// Loads a DLL so that its own folder is searched for the DLLs it needs (nvrtc-builtins).
@@ -93,7 +94,7 @@ impl Cuda {
             .find(|entry| entry.file_name().to_string_lossy().starts_with("nvrtc-builtins"))
             .and_then(|entry| load(&entry.path()).ok());
         let nvrtc = load(&path)?;
-        let cache = std::env::temp_dir().join("luaugpu-cache");
+        let cache = std::env::temp_dir().join("vroom-cache");
         std::fs::create_dir_all(&cache)?;
         let include = path.ancestors().nth(3).unwrap_or(Path::new(".")).join("include");
         let mut this = Cuda { driver, _builtins: builtins, nvrtc, cache, include, context: 0 };

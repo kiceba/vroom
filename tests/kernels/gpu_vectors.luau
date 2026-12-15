@@ -1,6 +1,6 @@
 --!native
 -- Vector3, Vector2 and vector inside a --@gpu loop: every operation, written out as 32-bit floats.
--- Run with LUAUGPU=off and on the GPU; the output must be the same.
+-- Run with VROOM=off and on the GPU; the output must be the same.
 
 local N = 4096
 local K = 116

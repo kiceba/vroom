@@ -95,7 +95,7 @@ impl RequireLoader {
                     let chunk_name = format!("{FILE_CHUNK_PREFIX}{}", relative_path.display());
                     let started = match read_file(&absolute_path).await {
                         Ok(chunk_bytes) => {
-                            let chunk_bytes = luaugpu::rewrite(&absolute_path, chunk_bytes);
+                            let chunk_bytes = vroom::rewrite(&absolute_path, chunk_bytes);
                             lua.push_thread_back(lua.load(chunk_bytes).set_name(chunk_name), ())
                         }
                         Err(error) => Err(error.into()),

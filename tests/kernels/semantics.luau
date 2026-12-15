@@ -1,4 +1,4 @@
--- Every line the GPU prints must equal the line plain Luau prints (LUAUGPU=off).
+-- Every line the GPU prints must equal the line plain Luau prints (VROOM=off).
 local N = 40000
 
 local function checksum(data: buffer): string

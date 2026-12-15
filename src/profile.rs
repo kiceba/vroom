@@ -1,4 +1,4 @@
-//! A sampling profiler for scripts (LUAUGPU_PROFILE=1, or a file for the collapsed stacks that
+//! A sampling profiler for scripts (VROOM_PROFILE=1, or a file for the collapsed stacks that
 //! flame graph tools read). A thread asks for a sample every millisecond; Luau takes it at the
 //! next loop or call, so a script that is not being sampled pays nothing.
 
@@ -53,7 +53,7 @@ struct Shared(AtomicPtr<ffi::lua_Callbacks>);
 static CALLBACKS: Shared = Shared(AtomicPtr::new(std::ptr::null_mut()));
 
 pub fn start(lua: &mlua::Lua) -> mlua::Result<()> {
-    let Ok(target) = std::env::var("LUAUGPU_PROFILE") else { return Ok(()) };
+    let Ok(target) = crate::setting("_PROFILE") else { return Ok(()) };
     if TARGET.set(target).is_err() {
         return Ok(());
     }

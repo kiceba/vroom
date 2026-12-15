@@ -114,7 +114,7 @@ fn cuda() -> &'static Cuda {
 
 impl State {
     fn new() -> Self {
-        let mode = match std::env::var("LUAUGPU").as_deref() {
+        let mode = match crate::setting("").as_deref() {
             Ok("off" | "0") => Mode::Off,
             Ok("force") => Mode::Force,
             Ok("check") => Mode::Check,
@@ -130,7 +130,7 @@ impl State {
             check_reads: 0,
             reduce: 0,
             mode,
-            verbose: std::env::var_os("LUAUGPU_STATS").is_some(),
+            verbose: crate::setting_os("_STATS").is_some(),
         }
     }
 
@@ -326,7 +326,7 @@ fn known_shares(path: &Path, text: &str) -> BTreeMap<usize, Vec<String>> {
     // Counts up when the answers change.
     const MADE: u32 = 2;
     (text, MADE).hash(&mut hasher);
-    let file = std::env::temp_dir().join("luaugpu-cache").join(format!("{:016x}.shares", hasher.finish()));
+    let file = std::env::temp_dir().join("vroom-cache").join(format!("{:016x}.shares", hasher.finish()));
     let read = |made: String| -> Option<BTreeMap<usize, Vec<String>>> {
         let mut lines = made.lines();
         if lines.next_back() != Some("end") {
@@ -1195,7 +1195,7 @@ fn build(s: &mut State, id: usize, shared: &[Shared], key: Key) -> Result<Option
             return Ok(None);
         }
     };
-    if std::env::var_os("LUAUGPU_DUMP").is_some() {
+    if crate::setting_os("_DUMP").is_some() {
         eprintln!("{}", made.source);
     }
     let fast = s.entries[id].site.fast;
@@ -1224,7 +1224,7 @@ fn resolve(modules: &mut HashMap<PathBuf, Rc<Module>>, from: &Path, request: &st
     Ok(parsed)
 }
 
-/// What every loop did, on stderr, when LUAUGPU_STATS is set.
+/// What every loop did, on stderr, when VROOM_STATS is set.
 pub fn report() {
     with(|s| {
         if !s.running.is_empty()

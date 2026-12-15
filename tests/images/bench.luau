@@ -1,4 +1,4 @@
--- Image work on the GPU against Luau. Run it twice, once with LUAUGPU=off: the checksums must match.
+-- Image work on the GPU against Luau. Run it twice, once with VROOM=off: the checksums must match.
 -- `lune run tests/images/bench.luau check` prints only the checksums of small images (for parity.sh).
 local process = require("@lune/process")
 

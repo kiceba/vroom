@@ -1660,17 +1660,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "luaugpu"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "cc",
- "full_moon",
- "libloading",
- "mlua",
-]
-
-[[package]]
 name = "lune"
 version = "0.11.1"
 dependencies = [
@@ -1682,7 +1671,6 @@ dependencies = [
  "console",
  "directories",
  "futures-lite",
- "luaugpu",
  "lune-std",
  "lune-std-net",
  "lune-utils",
@@ -1691,9 +1679,11 @@ dependencies = [
  "rustyline",
  "serde",
  "serde_json",
+ "sha2",
  "thiserror 2.0.21",
  "tracing",
  "tracing-subscriber",
+ "vroom",
  "zip",
 ]
 
@@ -1719,7 +1709,6 @@ version = "0.4.1"
 dependencies = [
  "async-channel",
  "async-fs",
- "luaugpu",
  "lune-std-datetime",
  "lune-std-fs",
  "lune-std-luau",
@@ -1734,6 +1723,7 @@ dependencies = [
  "mlua",
  "mlua-luau-scheduler",
  "serde",
+ "vroom",
 ]
 
 [[package]]
@@ -3470,6 +3460,17 @@ name = "version_check"
 version = "0.9.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
+
+[[package]]
+name = "vroom"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "cc",
+ "full_moon",
+ "libloading",
+ "mlua",
+]
 
 [[package]]
 name = "walkdir"

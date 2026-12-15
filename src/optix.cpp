@@ -1,4 +1,4 @@
-// The OptiX calls luaugpu needs, behind a plain C interface (see trace.rs). OptiX itself comes
+// The OptiX calls Vroom needs, behind a plain C interface (see trace.rs). OptiX itself comes
 // with the NVIDIA driver and is opened at run time.
 
 #ifndef NOMINMAX

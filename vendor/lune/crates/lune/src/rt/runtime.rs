@@ -83,9 +83,9 @@ impl Runtime {
         - If any of the standard globals and libraries fail to inject
     */
     pub fn new() -> LuaResult<Self> {
-        luaugpu::prepare();
+        vroom::prepare();
         let lua = Lua::new();
-        luaugpu::install(&lua)?;
+        vroom::install(&lua)?;
 
         let sched = Scheduler::new(lua.clone());
         let fns = Functions::new(lua.clone()).expect("has scheduler");
@@ -278,7 +278,7 @@ impl Runtime {
         chunk_contents: impl AsRef<[u8]>,
     ) -> RuntimeResult<RuntimeReturnValues> {
         let chunk_name = format!("={}", chunk_name.as_ref());
-        luaugpu::begin(&self.lua, None)?;
+        vroom::begin(&self.lua, None)?;
         self.run_inner(chunk_name, chunk_contents).await
     }
 
@@ -331,9 +331,9 @@ impl Runtime {
 
         let module_name = format!("{FILE_CHUNK_PREFIX}{module_path}");
         let module_contents = strip_shebang(contents);
-        luaugpu::begin(&self.lua, Some(std::path::Path::new(&module_path.target().to_string())))?;
+        vroom::begin(&self.lua, Some(std::path::Path::new(&module_path.target().to_string())))?;
         let module_contents =
-            luaugpu::rewrite(std::path::Path::new(&module_path.target().to_string()), module_contents);
+            vroom::rewrite(std::path::Path::new(&module_path.target().to_string()), module_contents);
 
         self.run_inner(module_name, module_contents).await
     }
@@ -387,7 +387,7 @@ impl Runtime {
         let main_thread_id = self.sched.push_thread_back(main, ())?;
         self.sched.run().await;
 
-        luaugpu::report();
+        vroom::report();
 
         let main_thread_values = self
             .sched

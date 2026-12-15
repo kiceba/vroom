@@ -1,4 +1,4 @@
--- LUAUGPU=check finds iterations that depend on each other, and nothing else.
+-- VROOM=check finds iterations that depend on each other, and nothing else.
 local N = 40000
 local data, out = buffer.create(N * 4), buffer.create(N * 4)
 

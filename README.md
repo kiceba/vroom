@@ -24,9 +24,11 @@ a loop can't go to the GPU.
 
 You need Windows and an NVIDIA graphics card. You do not need Rust, CUDA or a C++ compiler to use it.
 
-1. Get `vroom.exe` (until the first release is out, build it: see [Building](#building)).
-   It also needs NVIDIA's runtime compiler, `nvrtc64_*.dll`: `pip install nvidia-cuda-nvrtc`, then set
-   `LUAUGPU_NVRTC` to the DLL's path (a release will ship it next to `vroom.exe`).
+1. Get `vroom.exe`: from [Releases](https://github.com/kiceba/vroom/releases), or with
+   [Rokit](https://github.com/rojo-rbx/rokit): `rokit add kiceba/vroom`. Then run `vroom setup` once:
+   it downloads NVIDIA's runtime compiler and headers from NVIDIA (about 150 MB, to
+   `%LOCALAPPDATA%\vroom`), checks that your GPU works, and sets up type definitions for your editor
+   in the current folder (`--gpu-only` skips that).
 2. Write a script, `blur.luau`:
 
 ```luau
@@ -52,7 +54,7 @@ end
 The rules, in short:
 
 - Each step of the loop must stand on its own: step 5 must not need what step 4 wrote. Not sure?
-  Run with `LUAUGPU=check` and Vroom tells you exactly which two lines clash.
+  Run with `VROOM=check` and Vroom tells you exactly which two lines clash.
 - Inside the loop, stick to numbers, `math`, `bit32`, buffers and your own functions. No strings,
   no creating tables. A loop that breaks the rules still works: it just runs as normal Luau, and
   Vroom prints why.
@@ -69,7 +71,7 @@ generation on an i5-12400F, data transfers included. The results are byte for by
 | Bloom | 1254 ms | 60 ms | 21x |
 | Normal map from height | 143 ms | 11 ms | 13x |
 
-Run them yourself: `vroom run tests/images/bench.luau`, then again with `LUAUGPU=off`.
+Run them yourself: `vroom run tests/images/bench.luau`, then again with `VROOM=off`.
 
 ## What's in the box
 
@@ -89,7 +91,7 @@ Run them yourself: `vroom run tests/images/bench.luau`, then again with `LUAUGPU
 The rest of this page is the full reference.
 
 - `--@gpu` above a numeric `for` runs its iterations at once, in no set order. They must not depend
-  on each other: the runtime does not check that, unless run with `LUAUGPU=check` (below).
+  on each other: the runtime does not check that, unless run with `VROOM=check` (below).
 - `--@gpu 2` takes two loops nested directly inside each other.
 - `--@gpu fast` uses 32-bit floats and fused multiply-add. Many times faster kernels, not bit-equal
   to Luau. Without it numbers are doubles, as in Luau.
@@ -129,7 +131,7 @@ a chain of loops moves its data once. This works by page protection (`src/memory
 
 ## Finding races
 
-`LUAUGPU=check` runs every loop it can on the GPU and records who wrote and read each byte. Two
+`VROOM=check` runs every loop it can on the GPU and records who wrote and read each byte. Two
 iterations that touch the same byte, one of them writing, raise an error with both lines:
 
 ```
@@ -149,15 +151,16 @@ for it.
 - `gpu.denoise(picture, out, width, height, albedo?, normals?)`: the denoiser of the NVIDIA driver. All
   are f32 r, g, b (x, y, z) per pixel.
 
-It needs the headers of [optix-dev](https://github.com/NVIDIA/optix-dev) in `references/optix-dev`
-at build time; without them the build leaves it out. They are NVIDIA's, under their own licence:
-do not add them to this repository.
+It needs the headers of [optix-dev](https://github.com/NVIDIA/optix-dev): in `references/optix-dev`
+(or `VROOM_OPTIX`) at build time, without them the build leaves it out, and when a script uses it
+(`vroom setup` downloads them). They are NVIDIA's, under their own licence: do not add them to this
+repository.
 
 `tools/lightbake/Lightbake.luau` bakes sky, bounce, sun and point lights with it.
 
 ## Baking a saved place
 
-`lune run tools/bake/bake.luau PLACE.rbxl OUT_FOLDER` bakes light onto the anchored blocks, wedges,
+`vroom run tools/bake/bake.luau PLACE.rbxl OUT_FOLDER` bakes light onto the anchored blocks, wedges,
 cylinders and balls of a place file, without Studio. It writes `page1.png`... and `faces.json` (part,
 face, page, rectangle). Options are at the top of the file. A place of 4,100 parts (1.2 million
 triangles, 3.3 million texels at 80 rays and 79 lights) takes 2 seconds.
@@ -168,7 +171,7 @@ the same light traced with `Raycast`: 585 of 587 exposed points equal, the other
 
 ## Pictures of a saved place
 
-`lune run tools/render/render.luau FILE OUT.png` draws a place or model file, without Studio: from
+`vroom run tools/render/render.luau FILE OUT.png` draws a place or model file, without Studio: from
 `--at X,Y,Z --look X,Y,Z`, from the camera saved in it, or (`--all`, `--root ServerStorage.Cars`) of
 all there is. `--list FILE` also writes which parts are in the picture and where. The other options
 are at the top of the file. 1280x720 of the place above (1.6 million
@@ -183,34 +186,36 @@ none.
 
 | Variable | Effect |
 | --- | --- |
-| `LUAUGPU=off` | Everything runs as Luau |
-| `LUAUGPU=force` | Skips the cost model |
-| `LUAUGPU=check` | Looks for races, slowly |
-| `LUAUGPU_STATS=1` | What each loop did, at the end |
-| `LUAUGPU_DUMP=1` | Prints the CUDA source |
-| `LUAUGPU_PROFILE=1` | Samples the script; a file name with a dot also saves collapsed stacks |
-| `LUAUGPU_PLAIN_COMPILER` | Leaves out the compiler options set in `src/lib.rs` |
-| `LUAUGPU_NVRTC` | Path of `nvrtc64_*.dll`, when it is not in `.cuda-venv` |
+| `VROOM=off` | Everything runs as Luau |
+| `VROOM=force` | Skips the cost model |
+| `VROOM=check` | Looks for races, slowly |
+| `VROOM_STATS=1` | What each loop did, at the end |
+| `VROOM_DUMP=1` | Prints the CUDA source |
+| `VROOM_PROFILE=1` | Samples the script; a file name with a dot also saves collapsed stacks |
+| `VROOM_PLAIN_COMPILER` | Leaves out the compiler options set in `src/lib.rs` |
+| `VROOM_NVRTC` | Path of `nvrtc64_*.dll`, when it is not where `vroom setup` put it |
+| `VROOM_OPTIX` | Folder of the OptiX headers, likewise |
+| `VROOM_HOME` | Where `vroom setup` puts NVIDIA's files (`%LOCALAPPDATA%\vroom`) |
+
+Settings used to start with `LUAUGPU`; those names still work.
 
 ## Building
 
 ```
-python -m venv .cuda-venv
-.cuda-venv/Scripts/pip install nvidia-cuda-nvrtc
+git clone --depth 1 -b v9.1.0 https://github.com/NVIDIA/optix-dev references/optix-dev
 cd vendor/lune && CARGO_TARGET_DIR=../../target/lune-gpu cargo build --release -p lune
-cp ../../target/lune-gpu/release/lune.exe ../../vroom.exe
+../../target/lune-gpu/release/vroom.exe setup --gpu-only
 ```
 
 This needs Rust and the Visual Studio C++ build tools; using `vroom.exe` afterwards needs neither.
-The program is still built as `lune.exe` and its settings still start with `LUAUGPU`: the rename
-to Vroom has not reached the code yet.
+A tag `v*` makes a release on GitHub (`.github/workflows/build.yml`).
 
 `cargo build --release` at the root builds a bare runner without the `@lune` libraries, for tests.
 `tests/parity.sh` checks that the GPU and plain Luau give the same output, and that known races are
 found; it needs the full Lune.
 
 `vendor/lune` (MPL-2.0) and `vendor/mlua` (MIT) are upstream copies with small patches: look for
-`luaugpu` in them.
+`vroom` in them.
 
 ## Licence
 

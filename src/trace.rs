@@ -135,7 +135,8 @@ impl State {
     fn open() -> Result<Self> {
         runtime::start()?;
         let cuda = memory::CUDA.get().unwrap();
-        let include = CString::new(concat!("-I", env!("CARGO_MANIFEST_DIR"), "/references/optix-dev/include"))?;
+        let optix = crate::optix_include().ok_or_else(|| anyhow::anyhow!("OptiX headers not found: run `vroom setup`"))?;
+        let include = CString::new(format!("-I{}", optix.display()))?;
         let cuda_include = CString::new(format!("-I{}", cuda.include.display()))?;
         let options: [&CStr; 5] = [c"--gpu-architecture=compute_86", c"-std=c++17", c"--optix-ir", &include, &cuda_include];
         let code = cuda.compile(include_str!("trace.cu"), &options, true)?;
@@ -409,7 +410,7 @@ unsafe extern "C-unwind" fn ready_call(state: *mut lua_State) -> c_int {
     let ready = match with(|_| Ok(())) {
         Ok(()) => true,
         Err(error) => {
-            if std::env::var_os("LUAUGPU_STATS").is_some() {
+            if crate::setting_os("_STATS").is_some() {
                 eprintln!("[gpu] no ray tracing: {error:#}");
             }
             false
@@ -483,7 +484,7 @@ unsafe extern "C-unwind" fn free_call(state: *mut lua_State) -> c_int {
 }
 
 pub fn install(lua: &mlua::Lua) -> mlua::Result<()> {
-    if std::env::var("LUAUGPU").is_ok_and(|v| v == "off" || v == "0") {
+    if crate::setting("").is_ok_and(|v| v == "off" || v == "0") {
         return Ok(());
     }
     let gpu = lua.create_table()?;

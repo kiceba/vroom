@@ -10,12 +10,27 @@ use serde_json::Value as JsonValue;
 
 const LUAURC_PATH: &str = ".luaurc";
 
-/// Set up type definitions for your editor
+/// Set up the GPU (NVIDIA's compiler and headers), then type definitions for your editor
 #[derive(Debug, Clone, Parser)]
-pub struct SetupCommand {}
+pub struct SetupCommand {
+    /// Only set up the GPU, not the type definitions in this folder
+    #[clap(long)]
+    gpu_only: bool,
+    /// Only set up the type definitions, not the GPU
+    #[clap(long)]
+    no_gpu: bool,
+}
 
 impl SetupCommand {
     pub async fn run(self) -> Result<ExitCode> {
+        if !self.no_gpu {
+            super::gpu_setup::run().await?;
+            println!("The GPU is set up.");
+        }
+        if self.gpu_only {
+            return Ok(ExitCode::SUCCESS);
+        }
+
         generate_typedef_files_from_definitions()
             .await
             .expect("Failed to generate typedef files");

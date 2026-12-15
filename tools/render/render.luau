@@ -36,7 +36,7 @@ local function fail(message: string)
 end
 
 if not gpu or not gpu.ready() then
-	fail("This needs the luaugpu runtime with ray tracing.")
+	fail("This needs Vroom with ray tracing.")
 end
 
 local names, values, flags = {}, {}, {}

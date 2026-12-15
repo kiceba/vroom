@@ -84,7 +84,7 @@ impl MemoryState {
     }
 }
 
-/// Where big blocks come from (luaugpu patch): the smallest size, allocate, release.
+/// Where big blocks come from (Vroom patch): the smallest size, allocate, release.
 pub static BIG_BLOCKS: std::sync::OnceLock<BigBlocks> = std::sync::OnceLock::new();
 
 pub struct BigBlocks {

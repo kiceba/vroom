@@ -1,0 +1,57 @@
+# Builds vroom.exe on every push. A tag v* also makes a release with vroom-<version>-windows-x86_64.zip,
+# the name Rokit and Aftman look for. CI has no GPU: scripts run with VROOM=off there.
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: OptiX headers (NVIDIA/optix-dev), for the ray tracing shim
+        run: git clone --depth 1 -b v9.1.0 https://github.com/NVIDIA/optix-dev references/optix-dev
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: vendor/lune -> ../../target/lune-gpu
+
+      - name: Build
+        working-directory: vendor/lune
+        env:
+          CARGO_TARGET_DIR: ../../target/lune-gpu
+        run: cargo build --release --locked -p lune
+
+      - name: Scripts still run as plain Luau
+        shell: bash
+        env:
+          VROOM: "off"
+        run: |
+          for script in tests/kernels/semantics.luau tests/kernels/values.luau tests/kernels/totals.luau tests/kernels/gpu_vectors.luau; do
+            target/lune-gpu/release/vroom.exe run "$script" > /dev/null
+          done
+
+      - name: Package
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          cp target/lune-gpu/release/vroom.exe .
+          7z a "vroom-$version-windows-x86_64.zip" vroom.exe LICENSE
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: vroom-*-windows-x86_64.zip
+          generate_release_notes: true

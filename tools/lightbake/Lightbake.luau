@@ -1,7 +1,7 @@
 --!native
 --!optimize 2
 -- Light arriving at points of a scene, with the rays on the RT cores: ambient, sky, a soft sun,
--- local lights and one bounce. Needs the luaugpu runtime (its `gpu` global).
+-- local lights and one bounce. Needs Vroom (its `gpu` global).
 
 local Lightbake = {}
 

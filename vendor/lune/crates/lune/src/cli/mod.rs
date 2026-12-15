@@ -7,6 +7,7 @@ pub(crate) mod build;
 pub(crate) mod list;
 pub(crate) mod repl;
 pub(crate) mod run;
+pub(crate) mod gpu_setup;
 pub(crate) mod setup;
 pub(crate) mod utils;
 
