@@ -88,6 +88,19 @@ Run them yourself: `vroom run tests/images/bench.luau`, then again with `VROOM=o
 | [StyLua, faster](https://github.com/kiceba/stylua-fast) | StyLua 2.6.0, same output, about 2x faster on deeply nested UI code |
 | [luau-lsp, warm](https://github.com/kiceba/luau-lsp-warm) | `luau-lsp analyze` that stays loaded: type checks in 0.5 s instead of 4 s |
 
+## Coming next
+
+- [ ] **AMD and Intel graphics cards**: `--@gpu` loops through Vulkan, `fast` (f32) first, then exact
+  (f64) on cards that have it. Elsewhere loops keep running as Luau, as now.
+- [ ] **Ray tracing on any card**: `gpu.trace` through Vulkan ray queries, and Intel's Open Image
+  Denoise for `gpu.denoise`.
+- [ ] **Linux**
+- [ ] **The GPU from Studio plugins**: a plugin sends work to Vroom running on the same machine.
+- [ ] **Place report**: what is in a `.rbxl`, and what makes it heavy, without opening Studio.
+- [ ] **Mesh checker**: finds meshes that are too detailed or broken, and simplifies them.
+
+Ideas and bug reports are welcome in the issues.
+
 ## The `--@gpu` mark
 
 The rest of this page is the full reference.
@@ -225,4 +238,4 @@ found; it needs the full Lune.
 Vroom is under the [Mozilla Public License 2.0](LICENSE). `vendor/lune` is Lune (MPL-2.0) and
 `vendor/mlua` is mlua (MIT), each with its own licence file.
 
-The logo is after [Lune's](https://github.com/lune-org/lune/tree/main/assets/logo) (MPL-2.0).
+
