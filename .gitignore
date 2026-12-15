@@ -1,0 +1,10 @@
+target/
+references/
+# NVIDIA binaries
+.cuda-venv/
+.cuda/
+*.exe
+*.obj
+# local editor settings
+.vscode/
+.claude/settings.local.json
