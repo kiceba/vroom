@@ -1,0 +1,25 @@
+<svg width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Vroom's logo, after Lune's (github.com/lune-org/lune, MPL-2.0): a tilted badge, a moon, the name. -->
+  <defs>
+    <linearGradient id="badge" x1="40" y1="20" x2="160" y2="180" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#9BE564"/>
+      <stop offset="0.55" stop-color="#3DAA3A"/>
+      <stop offset="1" stop-color="#17602A"/>
+    </linearGradient>
+    <filter id="shade" x="0" y="0" width="200" height="200" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#0B3315" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+  <g transform="rotate(15 100 100)">
+    <rect x="22" y="22" width="156" height="156" rx="14" fill="url(#badge)"/>
+    <rect x="22" y="22" width="156" height="156" rx="14" stroke="#ffffff" stroke-opacity="0.25" stroke-width="3"/>
+    <g filter="url(#shade)" fill="#ffffff">
+      <!-- The moon, top right, moving fast. -->
+      <path fill-rule="evenodd" d="M134 66a20 20 0 1 0 22 24a16 16 0 1 1 -22 -24z"/>
+      <rect x="84" y="70" width="34" height="6" rx="3" opacity="0.95"/>
+      <rect x="74" y="84" width="40" height="6" rx="3" opacity="0.8"/>
+      <rect x="88" y="98" width="26" height="6" rx="3" opacity="0.65"/>
+      <text x="38" y="160" font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif" font-size="40" font-weight="700" letter-spacing="-1">Vroom</text>
+    </g>
+  </g>
+</svg>

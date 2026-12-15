@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/logo.svg" width="160" alt="Vroom logo"></p>
+
 # Vroom
 
 **Your Luau, on the graphics card.** Put `--@gpu` above a loop, and Vroom runs every step of that
@@ -222,3 +224,5 @@ found; it needs the full Lune.
 
 Vroom is under the [Mozilla Public License 2.0](LICENSE). `vendor/lune` is Lune (MPL-2.0) and
 `vendor/mlua` is mlua (MIT), each with its own licence file.
+
+The logo is after [Lune's](https://github.com/lune-org/lune/tree/main/assets/logo) (MPL-2.0).
