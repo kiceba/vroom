@@ -28,7 +28,7 @@ You need Windows and an NVIDIA graphics card. You do not need Rust, CUDA or a C+
    [Rokit](https://github.com/rojo-rbx/rokit): `rokit add kiceba/vroom`. Then run `vroom setup` once:
    it downloads NVIDIA's runtime compiler and headers from NVIDIA (about 150 MB, to
    `%LOCALAPPDATA%\vroom`), checks that your GPU works, and sets up type definitions for your editor
-   in the current folder (`--gpu-only` skips that).
+   in the current folder, `gpu` included (`--gpu-only` skips that).
 2. Write a script, `blur.luau`:
 
 ```luau
@@ -81,7 +81,7 @@ Run them yourself: `vroom run tests/images/bench.luau`, then again with `VROOM=o
 | `gpu` ray tracing | Casts millions of rays per second against your own triangles ([Ray tracing](#ray-tracing)) |
 | [Light baking](#baking-a-saved-place) | Bakes sun, sky and lamp light for a `.rbxl` place in seconds, without Studio |
 | [Place pictures](#pictures-of-a-saved-place) | Renders a `.rbxl` or `.rbxm` file to a PNG, without Studio |
-| [Studio MCP proxy](https://github.com/kiceba/studio-mcp) | Studio for AI agents: screenshots several at once and 3x quicker, survives Studio restarts and playtests, no repeated logs |
+| [vroom-studio](https://github.com/kiceba/vroom-studio) | Studio for AI agents: screenshots several at once and 3x quicker, survives Studio restarts and playtests, no repeated logs |
 | [Rojo, steady](https://github.com/kiceba/rojo-steady) | Rojo 7.7.1 that keeps serving when an agent deletes files (stock Rojo exits) |
 | [StyLua, faster](https://github.com/kiceba/stylua-fast) | StyLua 2.6.0, same output, about 2x faster on deeply nested UI code |
 | [luau-lsp, warm](https://github.com/kiceba/luau-lsp-warm) | `luau-lsp analyze` that stays loaded: type checks in 0.5 s instead of 4 s |
@@ -141,7 +141,8 @@ iterations that touch the same byte, one of them writing, raise an error with bo
 ## Ray tracing
 
 The global `gpu` traces rays on the RT cores (OptiX). It is missing from other runtimes, so check
-for it.
+for it. Its types are in [types/gpu.d.luau](types/gpu.d.luau); `vroom setup` adds them to
+luau-lsp in VS Code (`.vscode/settings.json`), elsewhere pass `--definitions`.
 
 - `gpu.ready()`: whether it works on this machine.
 - `gpu.scene(vertices, indices?)`: f32 x, y, z per vertex, u32 indices; every three a triangle.

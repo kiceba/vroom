@@ -21,6 +21,54 @@ const WHEELS: &[(&str, &str)] = &[
 ];
 const OPTIX_TAG: &str = "v9.1.0";
 
+/// Types of the `gpu` global, for luau-lsp.
+const GPU_TYPES: &str = include_str!("../../../../../../types/gpu.d.luau");
+
+/// Writes the types of the `gpu` global next to NVIDIA's files, and returns where.
+pub fn write_types() -> Result<std::path::PathBuf> {
+    let path = vroom::home().join("gpu.d.luau");
+    std::fs::create_dir_all(vroom::home())?;
+    std::fs::write(&path, GPU_TYPES)?;
+    Ok(path)
+}
+
+/// Adds the `gpu` types to this folder's `.vscode/settings.json` for luau-lsp. A settings file
+/// with comments is left alone, with a note.
+pub fn add_types_to_editor(types: &Path) -> Result<()> {
+    let settings = Path::new(".vscode").join("settings.json");
+    let mut json: JsonValue = match std::fs::read_to_string(&settings) {
+        Ok(text) => match serde_json::from_str(&text) {
+            Ok(json) => json,
+            Err(_) => {
+                println!(
+                    "Add {} to \"luau-lsp.types.definitionFiles\" in {} for the types of `gpu`.",
+                    types.display(),
+                    settings.display()
+                );
+                return Ok(());
+            }
+        },
+        Err(_) => serde_json::json!({}),
+    };
+    let key = "luau-lsp.types.definitionFiles";
+    let path = types.display().to_string().replace('\\', "/");
+    let Some(object) = json.as_object_mut() else { return Ok(()) };
+    match object.entry(key).or_insert_with(|| serde_json::json!([])) {
+        JsonValue::Array(list) => {
+            if !list.iter().any(|v| v.as_str() == Some(path.as_str())) {
+                list.push(JsonValue::String(path));
+            }
+        }
+        JsonValue::Object(map) => {
+            map.insert("vroom".into(), JsonValue::String(path));
+        }
+        _ => return Ok(()),
+    }
+    std::fs::create_dir_all(".vscode")?;
+    std::fs::write(&settings, serde_json::to_string_pretty(&json)? + "\n")?;
+    Ok(())
+}
+
 pub async fn run() -> Result<()> {
     let home = vroom::home();
     println!("Setting up the GPU in {}", home.display());

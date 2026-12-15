@@ -27,9 +27,11 @@ impl SetupCommand {
             super::gpu_setup::run().await?;
             println!("The GPU is set up.");
         }
+        let types = super::gpu_setup::write_types()?;
         if self.gpu_only {
             return Ok(ExitCode::SUCCESS);
         }
+        super::gpu_setup::add_types_to_editor(&types)?;
 
         generate_typedef_files_from_definitions()
             .await
