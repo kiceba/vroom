@@ -8,7 +8,7 @@ use rustyline::{DefaultEditor, error::ReadlineError};
 
 use lune::Runtime;
 
-const MESSAGE_WELCOME: &str = concat!("Lune v", env!("CARGO_PKG_VERSION"));
+const MESSAGE_WELCOME: &str = concat!("Vroom (Lune v", env!("CARGO_PKG_VERSION"), ")");
 const MESSAGE_INTERRUPT: &str = "Interrupt: ^C again to exit";
 
 enum PromptState {

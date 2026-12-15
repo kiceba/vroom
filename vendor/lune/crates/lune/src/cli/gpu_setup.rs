@@ -103,7 +103,7 @@ async fn wheel(name: &str, version: &str) -> Result<Vec<u8>> {
 async fn get(url: &str) -> Result<Vec<u8>> {
     let headers = HashMap::from([(
         "User-Agent".to_string(),
-        concat!("Vroom/", env!("CARGO_PKG_VERSION")).to_string(),
+        format!("Vroom/{}", vroom::VERSION),
     )]);
     let response = lune_std_net::fetch(url.parse()?, None, Some(headers), None)
         .await

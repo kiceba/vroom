@@ -4,10 +4,10 @@ use anyhow::Result;
 use clap::{Parser, Subcommand};
 
 pub(crate) mod build;
+pub(crate) mod gpu_setup;
 pub(crate) mod list;
 pub(crate) mod repl;
 pub(crate) mod run;
-pub(crate) mod gpu_setup;
 pub(crate) mod setup;
 pub(crate) mod utils;
 
@@ -24,15 +24,20 @@ pub enum CliSubcommand {
     Repl(ReplCommand),
 }
 
+/// Vroom's version, with the Lune it is built on.
+fn version() -> &'static str {
+    Box::leak(format!("{} (Lune {})", vroom::VERSION, env!("CARGO_PKG_VERSION")).into_boxed_str())
+}
+
 impl Default for CliSubcommand {
     fn default() -> Self {
         Self::Repl(ReplCommand::default())
     }
 }
 
-/// Lune, a standalone Luau runtime
+/// Vroom, a Luau runtime that runs `--@gpu` loops on the GPU (built on Lune)
 #[derive(Parser, Debug, Default, Clone)]
-#[command(version, about, long_about = None)]
+#[command(name = "vroom", version = version(), about = "Luau that runs `--@gpu` loops on the GPU (built on Lune)", long_about = None)]
 pub struct Cli {
     #[clap(subcommand)]
     subcommand: Option<CliSubcommand>,

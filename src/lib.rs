@@ -10,6 +10,9 @@ mod vectors;
 
 pub use runtime::rewrite;
 
+/// Vroom's version.
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
 /// A setting from the environment: `VROOM` + `suffix`, or the older name `LUAUGPU` + `suffix`.
 pub fn setting(suffix: &str) -> Result<String, std::env::VarError> {
     std::env::var(format!("VROOM{suffix}")).or_else(|_| std::env::var(format!("LUAUGPU{suffix}")))
