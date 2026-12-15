@@ -95,9 +95,6 @@ Run them yourself: `vroom run tests/images/bench.luau`, then again with `VROOM=o
 - [ ] **Ray tracing on any card**: `gpu.trace` through Vulkan ray queries, and Intel's Open Image
   Denoise for `gpu.denoise`.
 - [ ] **Linux**
-- [ ] **The GPU from Studio plugins**: a plugin sends work to Vroom running on the same machine.
-- [ ] **Place report**: what is in a `.rbxl`, and what makes it heavy, without opening Studio.
-- [ ] **Mesh checker**: finds meshes that are too detailed or broken, and simplifies them.
 
 Ideas and bug reports are welcome in the issues.
 
